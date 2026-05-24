@@ -47,7 +47,3 @@ Press `i` for iOS Simulator, `a` for Android, or scan QR with Expo Go.
 See [`frontend/README.md`](frontend/README.md) for full details.
 
 ---
-
-## Are they connected?
-
-The frontend uses **hardcoded mock data** as required by the assignment spec. The mock data in `frontend/mock/enquiries.ts` is structured to exactly match the backend API response shapes — same field names, same types — so wiring up real API calls is a drop-in replacement.
