@@ -1,0 +1,149 @@
+### Closira Enquiry API — HTTP test file
+### Works with VS Code REST Client, JetBrains HTTP Client, or any .http runner.
+### Replace {{enquiry_id}} with the job_id returned from the POST /enquiry call.
+
+@base_url = http://localhost:8000
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 1. Health check
+# ─────────────────────────────────────────────────────────────────────────────
+
+### GET /health — should return { "status": "ok", "database": "ok" }
+GET {{base_url}}/health
+Accept: application/json
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 2. Create enquiry — pricing question (will match pricing_question SOP)
+# ─────────────────────────────────────────────────────────────────────────────
+
+### POST /enquiry — returns 202 with job_id immediately
+POST {{base_url}}/enquiry
+Content-Type: application/json
+
+{
+  "customer_name": "Sarah M.",
+  "channel": "whatsapp",
+  "message": "Hi, I'd like to know your pricing for the premium plan. How much does it cost?"
+}
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 3. Create enquiry — booking (will match booking_enquiry SOP)
+# ─────────────────────────────────────────────────────────────────────────────
+
+### POST /enquiry
+POST {{base_url}}/enquiry
+Content-Type: application/json
+
+{
+  "customer_name": "James K.",
+  "channel": "email",
+  "message": "I'd like to book an appointment for next Tuesday if there's availability."
+}
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 4. Create enquiry — complaint (will match complaint SOP)
+# ─────────────────────────────────────────────────────────────────────────────
+
+### POST /enquiry
+POST {{base_url}}/enquiry
+Content-Type: application/json
+
+{
+  "customer_name": "Priya R.",
+  "channel": "call",
+  "message": "I am very unhappy with the service I received. This is a complaint and I want a refund."
+}
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 5. Create enquiry — no SOP match (will auto-escalate)
+# ─────────────────────────────────────────────────────────────────────────────
+
+### POST /enquiry — gibberish message, no SOP match → auto-escalated
+POST {{base_url}}/enquiry
+Content-Type: application/json
+
+{
+  "customer_name": "Unknown Caller",
+  "channel": "call",
+  "message": "Zxqwerty frobnicator blorp quux"
+}
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 6. Get history — replace the ID below with a real job_id from step 2–5
+# ─────────────────────────────────────────────────────────────────────────────
+
+### GET /enquiry/{id}/history
+GET {{base_url}}/enquiry/REPLACE_WITH_JOB_ID/history
+Accept: application/json
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 7. Schedule a follow-up
+# ─────────────────────────────────────────────────────────────────────────────
+
+### POST /enquiry/{id}/follow-up
+POST {{base_url}}/enquiry/REPLACE_WITH_JOB_ID/follow-up
+Content-Type: application/json
+
+{
+  "delay_minutes": 30,
+  "message_template": "Hi {customer_name}, just following up on your enquiry. How can we help?"
+}
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 8. Escalate an enquiry manually
+# ─────────────────────────────────────────────────────────────────────────────
+
+### POST /enquiry/{id}/escalate
+POST {{base_url}}/enquiry/REPLACE_WITH_JOB_ID/escalate
+Content-Type: application/json
+
+{
+  "reason": "Customer is very upset and explicitly requested to speak with a manager."
+}
+
+###
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 9. Error cases
+# ─────────────────────────────────────────────────────────────────────────────
+
+### Invalid channel → 422
+POST {{base_url}}/enquiry
+Content-Type: application/json
+
+{
+  "customer_name": "Test",
+  "channel": "telegram",
+  "message": "Hello"
+}
+
+###
+
+### Non-existent enquiry → 404
+GET {{base_url}}/enquiry/does-not-exist/history
+
+###
+
+### Double escalation → 409
+POST {{base_url}}/enquiry/REPLACE_WITH_ALREADY_ESCALATED_ID/escalate
+Content-Type: application/json
+
+{
+  "reason": "Trying to escalate again"
+}
+
+###

@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Breakout Dashboard",
+    "slug": "breakout-dashboard",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.breakout.dashboard"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#6366F1"
+      },
+      "package": "com.breakout.dashboard"
+    },
+    "scheme": "breakout",
+    "plugins": ["expo-router"]
+  }
+}

@@ -1,0 +1,26 @@
+"""
+Structured JSON logging for key pipeline events.
+Using python-json-logger so every log line is valid JSON — easy to ingest
+into any log aggregator (Datadog, CloudWatch, etc.) without parsing.
+"""
+
+import logging
+import sys
+from pythonjsonlogger import jsonlogger
+
+
+def get_logger(name: str) -> logging.Logger:
+    logger = logging.getLogger(name)
+
+    if not logger.handlers:
+        handler = logging.StreamHandler(sys.stdout)
+        formatter = jsonlogger.JsonFormatter(
+            fmt="%(asctime)s %(name)s %(levelname)s %(message)s",
+            datefmt="%Y-%m-%dT%H:%M:%S",
+        )
+        handler.setFormatter(formatter)
+        logger.addHandler(handler)
+        logger.setLevel(logging.INFO)
+        logger.propagate = False
+
+    return logger
